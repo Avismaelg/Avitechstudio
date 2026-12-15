@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+# videos, voces y archivos que se pueden volver a crear
+outputs/*
+media/*
+!outputs/.gitkeep
+!media/.gitkeep
+videos/*/salida/*
+!videos/*/salida/descripciones.md
+videos/*/voz.json
+videos/*/voz.wav
+marcas/.cuadros/
+# privado
+.env*
+.claude/settings.local.json

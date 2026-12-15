@@ -1,0 +1,22 @@
+{
+  "title": "Mis Cheles · Controla tus gastos",
+  "brand": "Mis Cheles",
+  "palette": "mint",
+  "accent": "",
+  "character": "warm",
+  "hair": "short",
+  "transition": "slide",
+  "voice": "none",
+  "voice_id": "es-DO-EmilioNeural",
+  "logo": "",
+  "music": "",
+  "music_volume": 0.25,
+  "phone": {"label": "TU BALANCE", "value": "RD$ 8,450", "badge": "+ CONTROL", "footer": "CONTROL FINANCIERO"},
+  "scenes": [
+    {"type": "hook", "headline": "¿Dónde se fueron tus cheles?", "detail": "Tu dinero merece atención", "narration": "¿Te ha pasado que cobras y no sabes en qué se fue tu dinero?", "duration": 4},
+    {"type": "problem", "headline": "Los gastos pequeños se acumulan", "detail": "Un gasto a la vez", "narration": "Un café, un delivery, una salida. Todo suma al final del mes.", "duration": 4},
+    {"type": "solution", "headline": "Conoce Mis Cheles", "detail": "Organiza tus finanzas", "narration": "Una forma de tomar el control de tus gastos y organizar tu dinero.", "duration": 4},
+    {"type": "feature", "headline": "Entiende tus hábitos de consumo", "detail": "Visualiza tu dinero", "narration": "Registra tus movimientos y revisa cómo utilizas tu dinero.", "duration": 4},
+    {"type": "cta", "headline": "Dale dirección a tus cheles", "detail": "Empieza hoy", "narration": "Comienza a organizar tus finanzas con Mis Cheles.", "duration": 3}
+  ]
+}

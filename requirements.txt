@@ -1,0 +1,6 @@
+Pillow>=10.4,<13
+imageio-ffmpeg>=0.5,<1
+edge-tts>=6.1,<8
+numpy>=2,<3
+skia-python>=138,<150
+glfw>=2.7,<3

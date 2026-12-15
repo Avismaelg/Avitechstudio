@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AviTech Studio AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1018;color:#e7edf5;font:14px system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid #29313e;background:#111722;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:800;letter-spacing:-.6px}.logo span{color:#65edb5}
+.muted{color:#94a4b7;font-size:12px;line-height:1.45}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;background:#252f3d;border:1px solid #354356;border-radius:8px;padding:9px 13px;color:#e7edf5}
+button:hover:not(:disabled){border-color:#65edb5}
+button.primary{background:#65edb5;color:#0b2920;border-color:#65edb5;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button.rec{background:#7a2230;border-color:#ff8793}
+:focus-visible{outline:2px solid #65edb5;outline-offset:2px}
+.main{display:grid;grid-template-columns:285px minmax(320px,1fr) minmax(310px,390px);min-height:calc(100vh - 70px)}
+aside,section{padding:20px;min-width:0}
+aside{border-right:1px solid #29313e}
+.edit{border-left:1px solid #29313e;background:#111722}
+.center{display:flex;flex-direction:column;align-items:center;gap:14px;background:radial-gradient(ellipse at 50% 20%,#1e303c,#0c1018 68%)}
+.center>*{max-width:100%}
+h2{font-size:15px;margin:0 0 12px}
+label{display:block;color:#9fadc0;font-size:12px;margin:12px 0 5px}
+input,textarea,select{width:100%;background:#0c1119;border:1px solid #303d4f;border-radius:8px;padding:9px 10px;color:#e7edf5}
+input[type=range]{padding:0;accent-color:#65edb5}
+input[type=color]{padding:3px;height:38px;cursor:pointer}
+textarea{resize:vertical;min-height:62px}
+button.scene{width:100%;text-align:left;margin:4px 0;padding:11px 10px;display:flex;gap:9px;align-items:center}
+.scene.active{border-color:#65edb5;background:#18332f}
+.num{color:#65edb5;font-weight:700;min-width:20px}
+.scene strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.preview,video{width:min(100%,330px);aspect-ratio:9/16;object-fit:contain;border:1px solid #3d4e60;border-radius:19px;background:#09151e;box-shadow:0 20px 70px #0008}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.progress{width:100%;height:7px;background:#263342;border-radius:8px;overflow:hidden;margin-top:6px}
+.progress div{height:100%;width:0;background:#65edb5;transition:width .3s}
+.error{color:#ffadad;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.error:empty{display:none}
+.links a{color:#65edb5;margin-right:12px}
+.divider{border-top:1px solid #29313e;margin:18px 0}
+.tag{font-size:11px;color:#65edb5;margin-bottom:3px}
+[hidden]{display:none!important}
+.media{border:1px dashed #3a4a5e;border-radius:10px;padding:9px}
+.media.over{border-color:#65edb5;background:#18332f}
+.media .fila{display:flex;gap:8px;align-items:center}
+.media img{width:46px;height:46px;object-fit:contain;background:#263342;border-radius:6px}
+.media .nombre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.media audio{width:100%;height:34px;margin-top:8px}
+.media button{padding:6px 10px;font-size:12px}
+details summary{cursor:pointer;color:#a8b8c8;font-size:13px;margin-top:14px}
+@media(max-width:1000px){.main{grid-template-columns:250px 1fr}.edit{grid-column:1/-1;border-left:0;border-top:1px solid #29313e}}
+@media(max-width:650px){.main{display:block}aside{border-right:0;border-bottom:1px solid #29313e}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo">AviTech <span>Studio AI</span></div><div class="muted">Estudio local · v0.3 · <span id="guardado">Se guarda solo en este navegador</span></div></div>
+  <div class="toolbar">
+    <button id="sample">Ejemplo Mis Cheles</button>
+    <button id="import">Importar JSON</button>
+    <button id="save">Descargar proyecto</button>
+    <button class="primary" id="export">Exportar MP4</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+</header>
+<div class="main">
+<aside>
+  <h2>Proyecto</h2>
+  <label for="title">Título</label><input id="title" maxlength="65">
+  <label for="brand">Marca</label><input id="brand" maxlength="35">
+  <label>Logo</label><div class="media" id="m-logo"></div>
+  <div class="row">
+    <div><label for="palette">Paleta</label><select id="palette"><option value="mint">Menta</option><option value="violet">Violeta</option><option value="sunset">Atardecer</option><option value="blue">Azul</option></select></div>
+    <div><label for="accent">Color de marca</label><input type="color" id="accent"></div>
+  </div>
+  <button id="accentReset" style="margin-top:8px;padding:5px 10px;font-size:12px">Usar el color de la paleta</button>
+  <div class="row">
+    <div><label for="character">Tono de piel</label><select id="character"><option value="warm">Cálido</option><option value="light">Claro</option><option value="deep">Oscuro</option></select></div>
+    <div><label for="hair">Cabello</label><select id="hair"><option value="short">Corto</option><option value="long">Largo</option></select></div>
+  </div>
+  <label for="transition">Transición entre escenas</label>
+  <select id="transition"><option value="fade">Fundido</option><option value="slide">Deslizar</option><option value="zoom">Zoom</option><option value="wipe">Cortina</option><option value="cut">Corte directo</option></select>
+  <details><summary>Textos del teléfono dibujado</summary>
+    <p class="muted">Se usan cuando la escena muestra el teléfono sin una captura. Vacíos, aparece una interfaz neutra.</p>
+    <label for="ph-label">Etiqueta</label><input id="ph-label" maxlength="18" placeholder="Ej. PRÓXIMA CITA">
+    <label for="ph-value">Dato principal</label><input id="ph-value" maxlength="14" placeholder="Ej. Lunes 9:00">
+    <label for="ph-badge">Botón flotante</label><input id="ph-badge" maxlength="14">
+    <label for="ph-footer">Pie del gráfico</label><input id="ph-footer" maxlength="24">
+  </details>
+  <div class="divider"></div>
+  <h2>Escenas</h2>
+  <div id="scenes"></div>
+  <button id="add" style="width:100%">Añadir escena</button>
+  <details><summary>Empezar un guion nuevo</summary>
+    <label for="idea">Idea del video</label><input id="idea" placeholder="Ej. Organiza tus gastos">
+    <button id="template" style="width:100%;margin-top:8px">Crear borrador</button>
+    <p class="muted">Es una plantilla para rellenar. Para un guion escrito por IA, usa PROMPT-IA.md e importa el JSON.</p>
+  </details>
+</aside>
+
+<section class="center">
+  <h2 id="caption" style="margin:0">Escena 01</h2>
+  <img class="preview" id="preview" alt="Vista previa de la escena">
+  <video id="video" controls playsinline hidden></video>
+  <div class="toolbar">
+    <button id="prev">← Anterior</button>
+    <button id="probar">▶ Probar escena</button>
+    <button id="next">Siguiente →</button>
+  </div>
+  <button id="volver" hidden>Volver a la vista previa</button>
+  <div style="width:100%;max-width:400px">
+    <div style="display:flex;justify-content:space-between"><span id="status" class="muted" role="status">Listo para editar</span><span id="pct" class="muted"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <p id="error" class="error" role="alert"></p>
+    <div class="toolbar" style="margin-top:10px"><button id="cancel" hidden>Cancelar</button></div>
+    <div class="links" id="links"></div>
+  </div>
+</section>
+
+<section class="edit">
+  <h2>Contenido de la escena</h2>
+  <div class="row">
+    <div><label for="type">Tipo</label><select id="type"><option value="hook">Gancho</option><option value="problem">Problema</option><option value="solution">Solución</option><option value="feature">Beneficio</option><option value="cta">Llamada a la acción</option></select></div>
+    <div><label for="visual">Qué se ve</label><select id="visual"><option value="auto">Automático</option><option value="character">Personaje</option><option value="phone">Teléfono</option><option value="card">Imagen en tarjeta</option><option value="full">Imagen a pantalla completa</option><option value="logo">Logo grande</option><option value="none">Solo texto</option></select></div>
+  </div>
+  <label>Imagen o captura de pantalla</label><div class="media" id="m-image"></div>
+  <p class="muted" id="aviso" hidden></p>
+  <label for="headline">Titular</label><textarea id="headline" maxlength="105"></textarea>
+  <label for="detail">Texto complementario</label><input id="detail" maxlength="90">
+  <label for="narration">Narración y subtítulos</label><textarea id="narration" maxlength="320" rows="4"></textarea>
+  <label>Tu voz para esta escena</label><div class="media" id="m-audio"></div>
+  <p class="muted">Lee la narración tal como está escrita: los subtítulos se ajustan a tu voz.</p>
+  <label for="duration">Duración mínima (segundos)</label><input type="number" min="2" max="20" step="0.5" id="duration">
+  <div class="row" style="margin-top:12px"><button id="up">↑ Subir</button><button id="down">↓ Bajar</button><button id="remove">Eliminar</button></div>
+  <div class="divider"></div>
+  <h2>Audio y calidad</h2>
+  <label for="voice">Narración automática</label>
+  <select id="voice"><option value="none">Sin voz automática</option><option value="edge">Edge TTS (internet)</option><option value="system">Voz de Windows</option></select>
+  <div id="edgeBox"><label for="voice_id">Voz de Edge</label><input id="voice_id" list="voces"><datalist id="voces"><option value="es-DO-EmilioNeural"><option value="es-DO-RamonaNeural"><option value="es-MX-DaliaNeural"><option value="es-MX-JorgeNeural"></datalist>
+  <p class="muted">El texto de la narración se envía a un servicio de Microsoft. Las escenas con tu voz no la usan.</p></div>
+  <label>Música de fondo</label><div class="media" id="m-music"></div>
+  <div id="volBox"><label for="music_volume">Volumen de la música: <span id="volTxt"></span></label><input type="range" id="music_volume" min="0" max="1" step="0.05"></div>
+  <div class="row">
+    <div><label for="width">Resolución</label><select id="width"><option value="540">540p · rápida</option><option value="720" selected>720p</option><option value="1080">1080p · final</option></select></div>
+    <div><label for="fps">FPS</label><select id="fps"><option>15</option><option>24</option><option selected>30</option></select></div>
+  </div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const CLAVE='avitech-studio-proyecto', ACENTOS={mint:'#50e5af',violet:'#bf9aff',sunset:'#ffb15d',blue:'#77c9ff'};
+const globales=['title','brand','palette','character','hair','transition','voice','voice_id'], campos=['type','visual','headline','detail','narration','duration'], tel=['label','value','badge','footer'];
+const DEFECTO={palette:'mint',character:'warm',hair:'short',transition:'fade',voice:'none',voice_id:'es-DO-EmilioNeural'};
+let p, idx=0, timer, pedido=0, trabajo=null, grabadora=null, modificado=false;
+
+function error(e){$('error').textContent=e?(e.message||String(e)):''}
+async function post(ruta,datos,crudo){
+  let r;
+  try{r=await fetch(ruta,{method:'POST',headers:crudo?{}:{'Content-Type':'application/json'},body:crudo?datos:JSON.stringify(datos)})}
+  catch{throw Error('No hay conexión con el estudio. Revisa que la ventana de iniciar.bat siga abierta.')}
+  if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Error '+r.status);
+  return r;
+}
+function nodo(tag,props={},...hijos){const n=Object.assign(document.createElement(tag),props);n.append(...hijos);return n}
+
+// ---- proyecto
+function cambio(){
+  modificado=true;
+  try{localStorage.setItem(CLAVE,JSON.stringify(p));$('guardado').textContent='Guardado en este navegador'}catch{$('guardado').textContent='No se pudo guardar: descarga el proyecto'}
+  vista();
+}
+function cargar(x){
+  if(!x||!Array.isArray(x.scenes)||!x.scenes.length||x.scenes.length>16||x.scenes.some(s=>!s||typeof s!=='object'))throw Error('JSON inválido: requiere de 1 a 16 escenas.');
+  p={...DEFECTO,...x};if(!p.phone||typeof p.phone!=='object')p.phone={};
+  p.scenes.forEach(s=>{s.type??='feature';s.visual??='auto';s.duration??=4});
+  idx=0;error();refrescar();
+}
+const permiso=()=>!modificado||confirm('Se reemplazará el proyecto actual. ¿Continuar?');
+function nuevo(x){cargar(x);modificado=false;try{localStorage.setItem(CLAVE,JSON.stringify(p))}catch{}}
+
+function lista(){
+  $('scenes').replaceChildren(...p.scenes.map((s,i)=>{
+    const extras=[s.image&&'imagen',s.audio&&'voz'].filter(Boolean).join(' + ');
+    const b=nodo('button',{className:'scene'+(i===idx?' active':'')},nodo('span',{className:'num',textContent:String(i+1).padStart(2,'0')}),
+      nodo('span',{},nodo('strong',{textContent:s.headline||'Sin titular'}),nodo('span',{className:'muted',textContent:s.duration+' s'+(extras?' · '+extras:'')})));
+    b.onclick=()=>ir(i);return b;
+  }));
+  $('add').disabled=p.scenes.length>=16;$('remove').disabled=p.scenes.length<2;
+  $('prev').disabled=$('up').disabled=idx===0;$('next').disabled=$('down').disabled=idx===p.scenes.length-1;
+}
+function ir(i){if(grabadora)grabadora.stop();idx=i;refrescar()}
+function refrescar(){
+  const s=p.scenes[idx];
+  globales.forEach(k=>$(k).value=p[k]??'');campos.forEach(k=>$(k).value=s[k]??'');tel.forEach(k=>$('ph-'+k).value=p.phone[k]??'');
+  $('music_volume').value=p.music_volume??.25;
+  $('caption').textContent='Escena '+String(idx+1).padStart(2,'0');
+  medios();lista();verPreview();vista();
+}
+function dependientes(){
+  const s=p.scenes[idx];
+  $('accent').value=p.accent||ACENTOS[p.palette]||ACENTOS.mint;$('accentReset').hidden=!p.accent;
+  $('edgeBox').hidden=p.voice!=='edge';$('volBox').hidden=!p.music;$('volTxt').textContent=Math.round((p.music_volume??.25)*100)+' %';
+  const a=['card','full'].includes(s.visual)&&!s.image?'Sube una imagen para que se vea en esta escena.':s.visual==='logo'&&!p.logo?'Sube el logo en la columna Proyecto.':s.image&&['character','logo','none'].includes(s.visual)?'Con esta opción la imagen no se muestra.':'';
+  $('aviso').textContent=a;$('aviso').hidden=!a;
+}
+function vista(){
+  dependientes();clearTimeout(timer);
+  timer=setTimeout(async()=>{
+    const n=++pedido;
+    try{
+      const b=await (await post('/api/preview',{project:p,index:idx})).blob();
+      if(n!==pedido)return;
+      const viejo=$('preview').src;$('preview').src=URL.createObjectURL(b);if(viejo.startsWith('blob:'))URL.revokeObjectURL(viejo);
+      if(!trabajo)error();
+    }catch(e){if(n===pedido)error(e)}
+  },180);
+}
+function verPreview(){$('video').pause();$('video').hidden=true;$('preview').hidden=false;$('volver').hidden=true}
+
+// ---- archivos
+const MEDIOS={
+  logo:{de:()=>p,tipo:'image/png,image/jpeg,image/webp',txt:'Subir logo'},
+  image:{de:()=>p.scenes[idx],tipo:'image/png,image/jpeg,image/webp',txt:'Subir imagen'},
+  audio:{de:()=>p.scenes[idx],tipo:'audio/*',txt:'Subir audio',graba:true},
+  music:{de:()=>p,tipo:'audio/*',txt:'Subir música'}};
+async function subir(k,f,nombre){
+  const destino=MEDIOS[k].de();
+  try{
+    error();$('status').textContent='Subiendo archivo…';
+    destino[k]=(await (await post('/api/media?name='+encodeURIComponent(nombre||f.name),f,true)).json()).file;
+    $('status').textContent='Archivo añadido';medios();lista();cambio();
+  }catch(e){$('status').textContent='No se pudo subir';error(e)}
+}
+function medios(){
+  for(const [k,m] of Object.entries(MEDIOS)){
+    const caja=$('m-'+k),actual=m.de()[k],entrada=nodo('input',{type:'file',accept:m.tipo,hidden:true});
+    entrada.onchange=()=>entrada.files[0]&&subir(k,entrada.files[0]);
+    const elegir=nodo('button',{textContent:actual?'Cambiar':m.txt,onclick:()=>entrada.click()});
+    const fila=nodo('div',{className:'fila'});
+    if(actual){
+      if(m.tipo!=='audio/*')fila.append(nodo('img',{src:'/media/'+actual,alt:''}));
+      const quitar=nodo('button',{textContent:'Quitar',onclick:()=>{m.de()[k]='';medios();lista();cambio()}});
+      fila.append(nodo('span',{className:'nombre',textContent:actual,title:actual}),elegir,quitar);
+    }else{
+      fila.append(elegir);
+      if(m.graba)fila.append(nodo('button',{id:'grabar',textContent:'● Grabar',onclick:grabar}));
+      fila.append(nodo('span',{className:'muted',textContent:m.graba?'':'o arrástralo aquí'}));
+    }
+    caja.replaceChildren(fila,entrada);
+    if(actual&&m.tipo==='audio/*')caja.append(nodo('audio',{controls:true,preload:'none',src:'/media/'+actual}));
+    caja.ondragover=e=>{e.preventDefault();caja.classList.add('over')};caja.ondragleave=()=>caja.classList.remove('over');
+    caja.ondrop=e=>{e.preventDefault();caja.classList.remove('over');if(e.dataTransfer.files[0])subir(k,e.dataTransfer.files[0])};
+  }
+}
+async function grabar(){
+  if(grabadora){grabadora.stop();return}
+  let flujo;
+  try{error();flujo=await navigator.mediaDevices.getUserMedia({audio:true})}catch{error('No se pudo usar el micrófono. Permite el acceso en el navegador.');return}
+  const partes=[],i=idx,escena=p.scenes[i],inicio=Date.now();
+  const g=grabadora=new MediaRecorder(flujo);
+  const boton=$('grabar');boton.classList.add('rec');
+  const reloj=setInterval(()=>{const s=Math.floor((Date.now()-inicio)/1000);boton.textContent='■ Detener '+s+' s';if(s>=85)g.stop()},200);
+  g.ondataavailable=e=>partes.push(e.data);
+  g.onstop=async()=>{
+    clearInterval(reloj);flujo.getTracks().forEach(t=>t.stop());grabadora=null;
+    try{
+      const ext=g.mimeType.includes('mp4')?'m4a':g.mimeType.includes('ogg')?'ogg':'webm';
+      escena.audio=(await (await post('/api/media?name=voz-escena-'+(i+1)+'.'+ext,new Blob(partes),true)).json()).file;
+      cambio();
+    }catch(e){error(e)}
+    medios();lista();
+  };
+  g.start();
+}
+
+// ---- exportación
+function ocupado(si){['export','probar'].forEach(k=>$(k).disabled=si);$('cancel').hidden=!si}
+async function exportar(solo){
+  if(trabajo)return;
+  trabajo='…';ocupado(true);error();$('links').replaceChildren();$('bar').style.width='0';$('pct').textContent='0 %';$('status').textContent='Preparando voz y música…';
+  const prueba=solo!==undefined;
+  try{
+    trabajo=(await (await post('/api/render',{project:p,width:prueba?540:+$('width').value,fps:prueba?24:+$('fps').value,only:prueba?solo:null})).json()).id;
+    let s;
+    while(true){
+      const r=await fetch('/api/job/'+trabajo).catch(()=>{throw Error('Se perdió la conexión con el estudio.')});
+      s=await r.json();
+      if(s.status!=='rendering')break;
+      $('bar').style.width=s.progress+'%';$('pct').textContent=Math.round(s.progress)+' %';if(s.progress>=10)$('status').textContent='Dibujando el video…';
+      await new Promise(ok=>setTimeout(ok,400));
+    }
+    if(s.status==='error')throw Error(s.error);
+    if(s.status==='cancelled'){$('status').textContent='Cancelado';$('bar').style.width='0';$('pct').textContent='';return}
+    $('bar').style.width='100%';$('pct').textContent='100 %';$('status').textContent=prueba?'Prueba lista':'Video listo. También está en la carpeta outputs.';
+    if(!prueba)$('links').append(nodo('a',{href:s.url,download:'',textContent:'Descargar MP4'}),nodo('a',{href:s.srt,download:'',textContent:'Descargar SRT'}));
+    $('preview').hidden=true;$('video').hidden=false;$('volver').hidden=false;$('video').src=s.url;$('video').play().catch(()=>{});
+  }catch(e){error(e);$('status').textContent='No se pudo exportar'}
+  finally{trabajo=null;ocupado(false)}
+}
+
+// ---- eventos
+globales.forEach(k=>$(k).oninput=()=>{p[k]=$(k).value;cambio()});
+tel.forEach(k=>$('ph-'+k).oninput=()=>{p.phone[k]=$('ph-'+k).value;cambio()});
+campos.forEach(k=>$(k).oninput=()=>{let v=$(k).value;if(k==='duration'){v=Number(v);if(!(v>=2&&v<=20))return}p.scenes[idx][k]=v;lista();cambio()});
+$('duration').onblur=()=>$('duration').value=p.scenes[idx].duration;
+$('accent').oninput=()=>{p.accent=$('accent').value;cambio()};$('accentReset').onclick=()=>{p.accent='';cambio()};
+$('music_volume').oninput=()=>{p.music_volume=+$('music_volume').value;cambio()};
+$('prev').onclick=()=>ir(idx-1);$('next').onclick=()=>ir(idx+1);
+$('add').onclick=()=>{p.scenes.splice(idx+1,0,{type:'feature',visual:'auto',headline:'Nueva escena',detail:'',narration:'',duration:4});ir(idx+1);cambio()};
+$('remove').onclick=()=>{p.scenes.splice(idx,1);ir(Math.min(idx,p.scenes.length-1));cambio()};
+const mover=d=>{[p.scenes[idx],p.scenes[idx+d]]=[p.scenes[idx+d],p.scenes[idx]];ir(idx+d);cambio()};
+$('up').onclick=()=>mover(-1);$('down').onclick=()=>mover(1);
+const ejemplo=async()=>nuevo(await (await fetch('/api/sample')).json());
+$('sample').onclick=()=>{if(permiso())ejemplo().catch(error)};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{try{const x=JSON.parse(await $('file').files[0].text());if(permiso())nuevo(x)}catch(e){error(e instanceof SyntaxError?'El archivo no es un JSON válido.':e)}$('file').value=''};
+$('save').onclick=()=>{const a=nodo('a',{href:URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'})),download:'proyecto-avitech.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('template').onclick=async()=>{try{const idea=$('idea').value.trim();if(!idea)throw Error('Escribe una idea para el video.');if(permiso())nuevo(await (await post('/api/template',{brand:p.brand,idea})).json())}catch(e){error(e)}};
+$('export').onclick=()=>exportar();$('probar').onclick=()=>exportar(idx);$('volver').onclick=verPreview;
+$('cancel').onclick=()=>post('/api/cancel',{id:trabajo}).catch(error);
+(async()=>{
+  try{const g=localStorage.getItem(CLAVE);if(g){cargar(JSON.parse(g));modificado=true;return}}catch{}
+  await ejemplo();
+})().catch(error);
+</script>
+</body>
+</html>
